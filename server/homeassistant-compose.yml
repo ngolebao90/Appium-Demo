@@ -1,0 +1,12 @@
+# Server Home Assistant cục bộ. Chạy: npm run ha:server:up
+# Địa chỉ: http://localhost:8123  (từ Android emulator: http://10.0.2.2:8123)
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    ports:
+      - "8123:8123"
+    volumes:
+      - homeassistant_config:/config
+    restart: unless-stopped
+volumes:
+  homeassistant_config:
