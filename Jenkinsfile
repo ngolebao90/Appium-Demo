@@ -50,17 +50,85 @@ pipeline {
             }
         }
 
+        stage('Prepare Mobile App') {
+            steps {
+                script {
+                    if (params.PLATFORM == 'ios') {
+                        sh '''
+                            echo "===== Build iOS Application ====="
+
+                            chmod +x scripts/build-homeassistant-ios.sh
+                            npm run ha:ios:build
+
+                            echo "===== Verify iOS Application ====="
+
+                            test -d apps/HomeAssistant.app
+
+                            /usr/libexec/PlistBuddy \
+                                -c 'Print :CFBundleIdentifier' \
+                                apps/HomeAssistant.app/Info.plist
+                        '''
+                    } else {
+                        sh '''
+                            echo "===== Download Android Application ====="
+
+                            npm run ha:android:download
+
+                            echo "===== Verify Android APK ====="
+
+                            find apps -maxdepth 2 -name '*.apk' -print
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Check Mobile Environment') {
             steps {
                 script {
                     if (params.PLATFORM == 'ios') {
                         sh '''
+                            echo "===== Xcode Version ====="
                             xcodebuild -version
+
+                            echo "===== Find iPhone Simulator ====="
+
+                            SIMULATOR_UDID=$(xcrun simctl list devices available -j | python3 -c '
+import json
+import sys
+
+data = json.load(sys.stdin)
+
+for runtime, devices in data["devices"].items():
+    for device in devices:
+        if device["isAvailable"] and device["name"].startswith("iPhone"):
+            print(device["udid"])
+            sys.exit(0)
+
+sys.exit("No available iPhone Simulator found.")
+')
+
+                            echo "Selected Simulator: $SIMULATOR_UDID"
+
+                            echo "===== Boot Simulator ====="
+
+                            xcrun simctl boot "$SIMULATOR_UDID" || true
+
+                            echo "===== Wait for Simulator ====="
+
+                            xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+
+                            echo "===== Verify Booted Simulator ====="
+
                             xcrun simctl list devices booted
                         '''
                     } else {
                         sh '''
+                            echo "===== Android Environment ====="
+
+                            adb version
                             adb devices
+                            adb wait-for-device
                         '''
                     }
                 }
@@ -69,7 +137,21 @@ pipeline {
 
         stage('Check Appium Driver') {
             steps {
-                sh 'npx appium driver list --installed'
+                sh '''
+                    echo "===== Installed Appium Drivers ====="
+                    npx appium driver list --installed
+                '''
+            }
+        }
+
+        stage('Clean Allure Results') {
+            steps {
+                sh '''
+                    echo "===== Clean Previous Allure Results ====="
+
+                    rm -rf allure-results
+                    mkdir -p allure-results
+                '''
             }
         }
 
