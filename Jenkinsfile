@@ -5,6 +5,8 @@ pipeline {
     environment {
         ANDROID_HOME = "/Users/beheo/Library/Android/sdk"
         ANDROID_SDK_ROOT = "/Users/beheo/Library/Android/sdk"
+        ANDROID_AVD = "Pixel_9_Pro"
+
         PATH = "/opt/homebrew/bin:/opt/homebrew/sbin:/Users/beheo/Library/Android/sdk/platform-tools:/Users/beheo/Library/Android/sdk/emulator:${env.PATH}"
     }
 
