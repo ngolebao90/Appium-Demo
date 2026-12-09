@@ -1,7 +1,7 @@
 import { copyFileSync, mkdtempSync, openSync, readSync, closeSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { driver } from '@wdio/globals';
+import { driver, expect } from '@wdio/globals';
 import { homeAssistant } from '../../config/env';
 
 /** Giá trị trả về của driver.queryAppState(). */
@@ -22,6 +22,12 @@ export const goodAppPath = (): string =>
   driver.isAndroid ? homeAssistant.android.apkRequired : homeAssistant.ios.app;
 
 /** Gỡ app nếu đang có. Dùng ở before/after để mỗi spec bắt đầu từ trạng thái sạch. */
+/** Android báo 0 (NOT_INSTALLED); iOS simulator luôn báo 1 (NOT_RUNNING) dù app không tồn tại. */
+export async function expectNotInstalled(id = appId()): Promise<void> {
+  expect(await driver.isAppInstalled(id)).toBe(false);
+  if (driver.isAndroid) expect(await driver.queryAppState(id)).toBe(AppState.NOT_INSTALLED);
+}
+
 export async function ensureUninstalled(id = appId()): Promise<void> {
   if (await driver.isAppInstalled(id)) {
     await driver.removeApp(id);

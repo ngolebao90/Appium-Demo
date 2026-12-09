@@ -1,5 +1,5 @@
 import { driver, expect } from '@wdio/globals';
-import { AppState, appId, ensureUninstalled, goodAppPath, waitForState } from './helpers';
+import { AppState, appId, ensureUninstalled, expectNotInstalled, goodAppPath, waitForState } from './helpers';
 
 /**
  * Vòng đời cài đặt Home Assistant Companion (Android + iOS dùng chung một spec).
@@ -24,8 +24,7 @@ describe('Home Assistant install / uninstall @lifecycle', function () {
   });
 
   it('app chưa được cài trước khi bắt đầu', async () => {
-    expect(await driver.isAppInstalled(id)).toBe(false);
-    expect(await driver.queryAppState(id)).toBe(AppState.NOT_INSTALLED);
+    await expectNotInstalled(id);
   });
 
   it('cài đặt thành công', async () => {
@@ -61,8 +60,7 @@ describe('Home Assistant install / uninstall @lifecycle', function () {
   it('gỡ cài đặt thành công', async () => {
     await driver.removeApp(id);
 
-    expect(await driver.isAppInstalled(id)).toBe(false);
-    expect(await driver.queryAppState(id)).toBe(AppState.NOT_INSTALLED);
+    await expectNotInstalled(id);
   });
 
   it('cài lại sau khi gỡ vẫn được', async () => {

@@ -2,7 +2,17 @@
 export const sharedConfig: Partial<WebdriverIO.Config> = {
   runner: 'local',
   framework: 'mocha',
-  reporters: ['spec'],
+  reporters: ['spec',
+    'spec',
+  [
+    'allure',
+    {
+      outputDir: 'allure-results',
+      disableWebdriverStepsReporting: false,
+      disableWebdriverScreenshotsReporting: false,
+    },
+  ],
+  ],
   maxInstances: 1,
   logLevel: 'info',
   waitforTimeout: 15_000,
